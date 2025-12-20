@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: hsl(215 25% 9%);
+  --color-foreground: hsl(210 20% 95%);
+  
+  --color-primary: hsl(217 91% 60%);
+  --color-primary-foreground: white;
+  
+  --color-card: hsl(215 25% 12%);
+  --color-border: hsl(215 25% 20%);
+  
+  --font-sans: 'Inter', system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+}
