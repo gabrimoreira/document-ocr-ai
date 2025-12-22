@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { LayoutDashboard, FileText, Upload, LogOut, Settings } from "lucide-react"
+import { LayoutDashboard, Upload, LogOut, Settings } from "lucide-react"
 
 export default function DashboardLayout({
   children,
@@ -21,14 +21,7 @@ export default function DashboardLayout({
             className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-200 hover:bg-white/5 rounded-lg transition-colors"
           >
             <LayoutDashboard size={18} />
-            Overview
-          </Link>
-          <Link 
-            href="/dashboard/documents" 
-            className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-200 hover:bg-white/5 rounded-lg transition-colors"
-          >
-            <FileText size={18} />
-            My Documents
+            Dashboard
           </Link>
           <Link 
             href="/dashboard/upload" 
