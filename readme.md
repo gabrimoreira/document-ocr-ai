@@ -1,6 +1,6 @@
 # Document OCR AI
 
-An intelligent document management platform that leverages **Google Gemini AI** to extract structured data (amounts, dates, summaries) from invoices and receipts automatically.
+An intelligent document management platform that uses **Google Gemini AI** to extract structured data (amounts, dates, summaries) from invoices and receipts automatically.
 
 ## Tech Stack
 
