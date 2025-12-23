@@ -3,12 +3,11 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { useParams } from "next/navigation"
-import axios from "axios"
-import { Button } from "@/components/ui/button"
+import api from "@/lib/api"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { ArrowLeft, Download, FileText, Sparkles, Printer, Loader2, AlertCircle } from "lucide-react"
-
+import { Button } from "@/components/ui/button"
 interface LineItem {
   description: string
   qty: string | number
@@ -53,7 +52,7 @@ export default function DocumentDetailsPage() {
 
   const fetchDocument = async () => {
     try {
-      const response = await axios.get(`${API_URL}/documents/${id}`)
+      const response = await api.get(`${API_URL}/documents/${id}`)
       setDocument(response.data)
     } catch (error) {
       console.error("Erro ao buscar documento:", error)

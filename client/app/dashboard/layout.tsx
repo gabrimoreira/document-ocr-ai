@@ -1,11 +1,36 @@
+"use client"
+
 import Link from "next/link"
-import { LayoutDashboard, Upload, LogOut, Settings } from "lucide-react"
+import { usePathname, useRouter } from "next/navigation"
+import { createClient } from "@/lib/supabase/client"
+import { LayoutDashboard, Upload, LogOut, Settings, Loader2 } from "lucide-react"
+import { useState } from "react"
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  const router = useRouter()
+  const pathname = usePathname()
+  const supabase = createClient()
+  const [isSigningOut, setIsSigningOut] = useState(false)
+
+  const handleSignOut = async () => {
+    setIsSigningOut(true)
+    try {
+      await supabase.auth.signOut()
+      
+      router.refresh()
+      router.push("/login")
+    } catch (error) {
+      console.error("Erro ao sair:", error)
+      setIsSigningOut(false)
+    }
+  }
+
+  const isActive = (path: string) => pathname === path
+
   return (
     <div className="flex h-screen bg-background">
       <aside className="w-64 border-r border-white/10 bg-card hidden md:flex flex-col">
@@ -18,14 +43,22 @@ export default function DashboardLayout({
         <nav className="flex-1 px-4 space-y-2">
           <Link 
             href="/dashboard" 
-            className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-200 hover:bg-white/5 rounded-lg transition-colors"
+            className={`flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition-colors ${
+              isActive("/dashboard") 
+                ? "text-primary bg-primary/10" 
+                : "text-gray-200 hover:bg-white/5"
+            }`}
           >
             <LayoutDashboard size={18} />
             Dashboard
           </Link>
           <Link 
             href="/dashboard/upload" 
-            className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-primary bg-primary/10 rounded-lg transition-colors"
+            className={`flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition-colors ${
+              isActive("/dashboard/upload") 
+                ? "text-primary bg-primary/10" 
+                : "text-gray-200 hover:bg-white/5"
+            }`}
           >
             <Upload size={18} />
             Upload New
@@ -37,14 +70,23 @@ export default function DashboardLayout({
             <Settings size={18} />
             Settings
           </button>
-          <button className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-red-400 hover:bg-red-500/10 rounded-lg transition-colors cursor-pointer">
-            <LogOut size={18} />
+          
+          <button 
+            onClick={handleSignOut}
+            disabled={isSigningOut}
+            className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-red-400 hover:bg-red-500/10 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+          >
+            {isSigningOut ? (
+                <Loader2 size={18} className="animate-spin" />
+            ) : (
+                <LogOut size={18} />
+            )}
             Sign Out
           </button>
         </div>
       </aside>
 
-      <main className="flex-1 overflow-auto">
+      <main className="flex-1 overflow-auto bg-neutral-950">
         <div className="p-8 max-w-7xl mx-auto">
           {children}
         </div>

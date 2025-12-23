@@ -24,7 +24,7 @@ export function Hero() {
           </Link>
           
           <a 
-            href="#" 
+            href="/signup" 
             className="text-gray-400 hover:text-white font-medium px-6 py-3 transition-colors"
           >
             View Demo

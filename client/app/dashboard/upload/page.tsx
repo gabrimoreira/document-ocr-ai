@@ -3,7 +3,9 @@
 import { useState, useRef } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation" 
-import axios from "axios" 
+
+import api from "@/lib/api" 
+
 import { Button } from "@/components/ui/button"
 import { UploadCloud, FileText, X, ArrowLeft, Loader2 } from "lucide-react"
 
@@ -41,19 +43,20 @@ export default function UploadPage() {
     formData.append("file", selectedFile) 
 
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000"
-      
-      await axios.post(`${apiUrl}/documents/upload`, formData, {
+
+      await api.post("/documents/upload", formData, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
       })
 
+      router.refresh()
       router.push("/dashboard") 
 
-    } catch (error) {
+    } catch (error: any) {
       console.error("Erro no upload:", error)
-      alert("Falha ao enviar o arquivo. Verifique se o backend está rodando.")
+      const msg = error.response?.data?.message || "Falha ao enviar o arquivo."
+      alert(`Erro: ${msg}`)
     } finally {
       setIsUploading(false)
     }
