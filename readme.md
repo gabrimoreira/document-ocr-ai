@@ -2,7 +2,7 @@
 
 An intelligent document management platform that leverages **Google Gemini AI** to extract structured data (amounts, dates, summaries) from invoices and receipts automatically.
 
-## 🚀 Tech Stack
+## Tech Stack
 
 * **Frontend:** Next.js 15 (App Router), TypeScript, TailwindCSS, Shadcn/UI.
 * **Backend:** NestJS, Prisma ORM.
