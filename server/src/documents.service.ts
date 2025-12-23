@@ -11,7 +11,7 @@ export class DocumentsService {
     private prisma: PrismaService,
     private geminiService: GeminiService,
   ) {
-    this.supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
+    this.supabase = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_KEY!);
   }
 
 
