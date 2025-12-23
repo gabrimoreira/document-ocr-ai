@@ -1,14 +1,18 @@
-"use client" 
+"use client"
 
 import { useState, useRef } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation" 
+import axios from "axios" 
 import { Button } from "@/components/ui/button"
-import { UploadCloud, FileText, X, ArrowLeft } from "lucide-react"
+import { UploadCloud, FileText, X, ArrowLeft, Loader2 } from "lucide-react"
 
 export default function UploadPage() {
+  const router = useRouter()
   const fileInputRef = useRef<HTMLInputElement>(null)
   
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
+  const [isUploading, setIsUploading] = useState(false) 
 
   const handleTriggerUpload = () => {
     fileInputRef.current?.click()
@@ -25,6 +29,33 @@ export default function UploadPage() {
     setSelectedFile(null)
     if (fileInputRef.current) {
       fileInputRef.current.value = ""
+    }
+  }
+
+  const handleUpload = async () => {
+    if (!selectedFile) return
+
+    setIsUploading(true)
+
+    const formData = new FormData()
+    formData.append("file", selectedFile) 
+
+    try {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000"
+      
+      await axios.post(`${apiUrl}/documents/upload`, formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      })
+
+      router.push("/dashboard") 
+
+    } catch (error) {
+      console.error("Erro no upload:", error)
+      alert("Falha ao enviar o arquivo. Verifique se o backend está rodando.")
+    } finally {
+      setIsUploading(false)
     }
   }
 
@@ -90,17 +121,39 @@ export default function UploadPage() {
                     {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
                   </p>
               </div>
-               <button onClick={handleRemoveFile} className="text-gray-400 hover:text-white cursor-pointer">
+               <button 
+                onClick={handleRemoveFile} 
+                disabled={isUploading}
+                className="text-gray-400 hover:text-white cursor-pointer disabled:opacity-50"
+               >
                   <X size={18} />
               </button>
           </div>
 
-          <div className="flex justify-end pt-4">
-              <Link href="/dashboard">
-                  <Button size="lg" className="w-full md:w-auto">
-                      Done - Go to Dashboard
-                  </Button>
-              </Link>
+          <div className="flex justify-end pt-4 gap-3">
+              <Button 
+                variant="ghost" 
+                onClick={handleRemoveFile}
+                disabled={isUploading}
+              >
+                Cancel
+              </Button>
+
+              <Button 
+                size="lg" 
+                className="w-full md:w-auto"
+                onClick={handleUpload}
+                disabled={isUploading}
+              >
+                  {isUploading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Uploading...
+                    </>
+                  ) : (
+                    "Upload & Process"
+                  )}
+              </Button>
           </div>
         </div>
       )}
