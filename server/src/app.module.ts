@@ -1,10 +1,21 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { ConfigModule } from '@nestjs/config'; 
+import { DocumentsController } from './documents.controller';
+import { DocumentsService } from './documents.service';
+import { PrismaService } from './prisma.service';
+import { GeminiService } from './gemini.service';
 
 @Module({
-  imports: [],
-  controllers: [AppController],
-  providers: [AppService],
+  imports: [
+    ConfigModule.forRoot(), 
+  ],
+  controllers: [
+    DocumentsController
+  ],
+  providers: [
+    DocumentsService,
+    PrismaService,
+    GeminiService
+  ],
 })
 export class AppModule {}
