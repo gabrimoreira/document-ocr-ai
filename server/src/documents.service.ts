@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from './prisma.service';
 import { GeminiService } from './gemini.service';
 import { createClient } from '@supabase/supabase-js';
@@ -16,7 +16,6 @@ export class DocumentsService {
       process.env.SUPABASE_KEY!,
     );
   }
-
 
   async uploadFile(file: Express.Multer.File, userId: string) {
     const fileName = `${Date.now()}-${file.originalname}`;
@@ -42,9 +41,15 @@ export class DocumentsService {
     });
   }
 
-  async analyzeDocument(id: string) {
-    const doc = await this.prisma.document.findUnique({ where: { id } });
-    if (!doc) throw new Error('Document not found');
+  async analyzeDocument(id: string, userId: string) {
+    const doc = await this.prisma.document.findFirst({ 
+      where: { 
+        id,
+        userId 
+      } 
+    });
+
+    if (!doc) throw new NotFoundException('Document not found or access denied');
 
     const aiResult = await this.geminiService.analyzeDocument(doc.url);
 
@@ -62,11 +67,25 @@ export class DocumentsService {
     });
   }
 
-  async getAll() {
-    return this.prisma.document.findMany({ orderBy: { createdAt: 'desc' } });
+  async getAll(userId: string) {
+    return this.prisma.document.findMany({ 
+      where: { 
+        userId: userId 
+      },
+      orderBy: { createdAt: 'desc' } 
+    });
   }
 
-  async getOne(id: string) {
-    return this.prisma.document.findUnique({ where: { id } });
+  async getOne(id: string, userId: string) {
+    const doc = await this.prisma.document.findFirst({ 
+      where: { 
+        id,
+        userId 
+      } 
+    });
+
+    if (!doc) throw new NotFoundException('Document not found');
+
+    return doc;
   }
 }

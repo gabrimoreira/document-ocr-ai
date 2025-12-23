@@ -13,7 +13,6 @@ import { DocumentsService } from './documents.service';
 import { SupabaseGuard } from './auth/supabase.guard'; 
 
 @Controller('documents')
-
 @UseGuards(SupabaseGuard) 
 export class DocumentsController {
   constructor(private readonly documentsService: DocumentsService) {}
@@ -25,23 +24,30 @@ export class DocumentsController {
     @Req() req: any
   ) {
     const userId = req.user.id;
-
     return this.documentsService.uploadFile(file, userId);
   }
 
   @Post(':id/analyze')
-  async analyze(@Param('id') id: string) {
-    return this.documentsService.analyzeDocument(id);
+  async analyze(
+    @Param('id') id: string,
+    @Req() req: any
+  ) {
+    const userId = req.user.id;
+    return this.documentsService.analyzeDocument(id, userId);
   }
 
   @Get()
   async findAll(@Req() req: any) {
-
-    return this.documentsService.getAll();
+    const userId = req.user.id;
+    return this.documentsService.getAll(userId);
   }
 
   @Get(':id')
-  async findOne(@Param('id') id: string) {
-    return this.documentsService.getOne(id);
+  async findOne(
+    @Param('id') id: string,
+    @Req() req: any
+  ) {
+    const userId = req.user.id;
+    return this.documentsService.getOne(id, userId);
   }
 }
