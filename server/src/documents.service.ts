@@ -17,28 +17,28 @@ export class DocumentsService {
     );
   }
 
-  async uploadFile(file: Express.Multer.File) {
-    const fileName = `${Date.now()}-${file.originalname}`;
 
+  async uploadFile(file: Express.Multer.File, userId: string) {
+    const fileName = `${Date.now()}-${file.originalname}`;
+    
     const { data, error } = await this.supabase.storage
       .from('documents')
-      .upload(fileName, file.buffer, {
-        contentType: file.mimetype,
-      });
+      .upload(fileName, file.buffer, { contentType: file.mimetype });
 
     if (error) throw new Error(error.message);
 
-    const {
-      data: { publicUrl },
-    } = this.supabase.storage.from('documents').getPublicUrl(fileName);
+    const { data: { publicUrl } } = this.supabase.storage
+      .from('documents')
+      .getPublicUrl(fileName);
 
     return this.prisma.document.create({
       data: {
         name: file.originalname,
         url: publicUrl,
-        type: 'Unknown',
-        status: 'Pending',
-      },
+        type: "Unknown",
+        status: "Pending",
+        userId: userId, 
+      }
     });
   }
 
