@@ -2,12 +2,24 @@ name: Keep Supabase & Render Alive
 
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    # Every 3 days — Supabase pauses after 7 days of inactivity
+    - cron: '0 8 */3 * *'
   workflow_dispatch:
 
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Wake up Backend
-        run: curl -I https://document-ocr-ai.onrender.com/documents
+      - name: Ping Render backend (triggers DB query)
+        run: |
+          curl -sf https://document-ocr-ai.onrender.com/health || echo "Render ping failed (may be cold-starting)"
+          # Wait for Render to wake up from cold start, then retry
+          sleep 30
+          curl -sf https://document-ocr-ai.onrender.com/health || echo "Render ping failed after retry"
+
+      - name: Ping Supabase directly (REST API)
+        run: |
+          curl -sf "${{ secrets.SUPABASE_URL }}/rest/v1/Document?select=id&limit=1" \
+            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}" \
+            || echo "Supabase REST ping failed"
